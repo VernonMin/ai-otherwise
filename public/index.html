@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Otherwise</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono&display=swap" rel="stylesheet"></noscript>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --bg:#060508;--gold:#c8a96e;--gold2:rgba(200,169,110,0.15);
+  --white:#f0ece4;--dim:#5a5060;--line:rgba(200,169,110,0.2);
+  --surface:#0f0d14;--border:#1e1a28;--muted:#4a4260;--text:#c8c0d8;--bright:#f0ecf8;
+}
+html,body{height:100%;background:var(--bg);}body.locked{overflow:hidden;}
+@media (hover: hover) { *{cursor:none;} }
+.cur{position:fixed;width:6px;height:6px;background:var(--gold);border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);transition:transform 0.1s,opacity 0.3s;mix-blend-mode:difference;}
+.cur.big{transform:translate(-50%,-50%) scale(8);opacity:0.15;}
+body::after{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:100;opacity:0.6;}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 50%,transparent 40%,rgba(6,5,8,0.7) 100%);pointer-events:none;z-index:1;}
+.ambient{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 50% 60% at 30% 40%,rgba(120,80,180,0.06) 0%,transparent 70%),radial-gradient(ellipse 40% 50% at 70% 60%,rgba(200,169,110,0.04) 0%,transparent 70%);animation:aShift 12s ease-in-out infinite alternate;}
+@keyframes aShift{0%{opacity:1;}100%{opacity:0.6;}}
+
+/* ═══════════════════════════════
+   SECTION A: LANDING
+═══════════════════════════════ */
+#landing{position:fixed;inset:0;z-index:10;background:var(--bg);transition:opacity 0.8s ease;}
+#landing.out{opacity:0;pointer-events:none;}
+
+.lang-toggle{position:fixed;top:28px;right:32px;z-index:300;display:flex;border:1px solid var(--line);overflow:hidden;}
+.lang-btn{font-family:'Space Mono','Courier New',monospace;font-size:9px;letter-spacing:0.12em;padding:7px 16px;background:transparent;color:var(--dim);border:none;cursor:none;transition:all 0.25s;}
+.lang-btn.on{background:var(--gold);color:var(--bg);}
+.lang-btn:hover:not(.on){color:var(--white);}
+
+.lphase{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:60px 40px;opacity:0;pointer-events:none;transition:opacity 0.8s ease;}
+.lphase.active{opacity:1;pointer-events:auto;}
+
+/* Phase 1 typewriter */
+.typewriter-text{font-family:'Noto Serif SC','Songti SC','SimSun',serif;font-size:clamp(22px,3.5vw,36px);font-weight:300;color:var(--white);line-height:1.9;text-align:center;max-width:600px;letter-spacing:0.05em;min-height:2.5em;}
+.cblink{display:inline-block;width:2px;height:1em;background:var(--gold);vertical-align:middle;animation:blink 1s step-end infinite;margin-left:2px;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+.skip-hint{position:fixed;bottom:40px;font-family:'Space Mono','Courier New',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--dim);animation:fdly 4s ease forwards;opacity:0;}
+@keyframes fdly{0%,70%{opacity:0;}100%{opacity:1;}}
+
+/* Phase 2 title */
+.title-en{font-family:'Cormorant Garamond','Georgia',serif;font-size:clamp(72px,14vw,160px);font-weight:300;color:var(--white);line-height:0.9;letter-spacing:-0.02em;display:block;opacity:0;transform:translateY(30px);transition:opacity 1.2s ease,transform 1.2s ease;}
+.title-en.show{opacity:1;transform:translateY(0);}
+.title-zh{font-family:'Noto Serif SC','Songti SC','SimSun',serif;font-size:clamp(13px,1.8vw,18px);font-weight:300;color:var(--gold);letter-spacing:0.35em;margin-top:20px;display:block;opacity:0;transition:opacity 1s ease 0.6s;}
+.title-zh.show{opacity:1;}
+.divline{width:0;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:28px auto;transition:width 1.2s ease 0.4s;}
+.divline.show{width:200px;}
+.tagline{font-family:'Noto Serif SC','Songti SC','SimSun',serif;font-size:clamp(14px,1.8vw,18px);font-weight:300;color:rgba(240,236,228,0.5);letter-spacing:0.12em;opacity:0;transition:opacity 1s ease 1s;text-align:center;}
+.tagline.show{opacity:1;}
+.tagline em{color:var(--gold);font-style:normal;}
+
+/* Phase 3 CTA */
+.cta-block{text-align:center;max-width:640px;}
+.cta-q{font-family:'Noto Serif SC','Songti SC','SimSun',serif;font-size:clamp(26px,4.5vw,50px);font-weight:300;color:var(--white);line-height:1.6;letter-spacing:0.06em;margin-bottom:40px;opacity:0;transform:translateY(20px);transition:opacity 1s ease,transform 1s ease;}
+.cta-q.show{opacity:1;transform:translateY(0);}
+.cta-q em{color:var(--gold);font-style:normal;}
+.cta-lines{margin-bottom:52px;opacity:0;transition:opacity 1s ease 0.4s;}
+.cta-lines.show{opacity:1;}
+.cta-line{display:block;font-family:'Noto Serif SC','Songti SC','SimSun',serif;font-weight:300;letter-spacing:0.18em;padding:14px 0;position:relative;text-align:center;}
+.cta-line:first-child{font-size:clamp(13px,1.5vw,15px);color:rgba(240,236,228,0.3);border-bottom:1px solid rgba(200,169,110,0.12);padding-bottom:20px;}
+.cta-line:last-child{font-size:clamp(13px,1.5vw,15px);color:rgba(200,169,110,0.55);padding-top:20px;}
+.main-btn{position:relative;display:inline-block;padding:18px 64px;font-family:'Space Mono','Courier New',monospace;font-size:12px;letter-spacing:0.25em;text-transform:uppercase;color:var(--bg);background:var(--gold);border:none;cursor:none;overflow:hidden;opacity:0;transform:translateY(10px);transition:opacity 0.8s ease 0.8s,transform 0.8s ease 0.8s;}
+.main-btn.show{opacity:1;transform:translateY(0);}
+.main-btn::before{content:'';position:absolute;inset:0;background:var(--white);transform:scaleX(0);transform-origin:left;transition:transform 0.4s ease;}
+.main-btn:hover::before{transform:scaleX(1);}
+.main-btn span{position:relative;z-index:1;}
+.btn-note{display:block;margin-top:18px;font-family:'Space Mono','Courier New',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--dim);opacity:0;transition:opacity 0.8s ease 1.2s;}
+.btn-note.show{opacity:1;}
+
+/* ═══════════════════════════════
+   SECTION B: APP
+═══════════════════════════════ */
+#app{position:fixed;inset:0;z-index:5;display:none;}
+#app.on{display:block;}
+
+.screen{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:1;transition:opacity 0.8s ease,transform 0.8s ease;}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(20px);}
+
+/* API bar */
+
+
+/* Questions */
+#screen-questions{flex-direction:column;padding:0 40px 100px;}
+.q-wrap{width:100%;max-width:680px;}
+.qprog{font-family:'Space Mono','Courier New',monospace;font-size:10px;letter-spacing:0.2em;color:var(--muted);text-transform:uppercase;margin-bottom:48px;display:flex;align-items:center;gap:16px;}
+.pdots{display:flex;gap:8px;}
+.pdot{width:6px;height:6px;border-radius:50%;background:var(--border);transition:background 0.4s;}
+.pdot.active{background:var(--gold);}
+.pdot.done{background:var(--muted);}
+.qinner{transition:opacity 0.4s,transform 0.4s;}
+.qinner.out{opacity:0;transform:translateX(-20px);}
+.qlabel{font-family:'Space Mono','Courier New',monospace;font-size:9px;letter-spacing:0.25em;text-transform:uppercase;color:var(--gold);margin-bottom:20px;}
+.qtext{font-size:clamp(22px,4vw,34px);font-weight:300;line-height:1.4;color:var(--bright);margin-bottom:12px;font-family:'Cormorant Garamond','Georgia',serif;}
+.qhint{font-size:16px;font-style:italic;color:var(--muted);margin-bottom:36px;line-height:1.6;font-family:'Cormorant Garamond','Georgia',serif;}
+.opts{display:flex;flex-direction:column;gap:10px;margin-bottom:32px;}
+.opt-btn{background:var(--surface);border:1px solid var(--border);color:var(--text);padding:16px 22px;text-align:left;cursor:none;font-family:'Cormorant Garamond','Georgia',serif;font-size:18px;line-height:1.4;transition:all 0.2s;position:relative;}
+.opt-btn::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--gold);transform:scaleY(0);transition:transform 0.2s;}
+.opt-btn:hover{border-color:var(--muted);color:var(--bright);background:rgba(200,169,110,0.05);}
+.opt-btn:hover::before,.opt-btn.sel::before{transform:scaleY(1);}
+.opt-btn.sel{border-color:var(--gold);color:var(--bright);background:rgba(200,169,110,0.08);}
+.free-inp{width:100%;background:var(--surface);border:1px solid var(--border);border-bottom:1px solid var(--gold);color:var(--bright);font-family:'Cormorant Garamond','Georgia',serif;font-size:20px;padding:16px 4px;outline:none;resize:none;height:100px;line-height:1.6;margin-bottom:32px;cursor:text;}
+.free-inp::placeholder{color:var(--muted);font-style:italic;}
+.nxt-btn{font-family:'Space Mono','Courier New',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;color:var(--bg);background:var(--gold);border:none;padding:12px 32px;cursor:none;transition:all 0.2s;opacity:0.3;pointer-events:none;}
+.nxt-btn.ready{opacity:1;pointer-events:auto;}
+.nxt-btn.ready:hover{background:var(--bright);}
+.back-btn{font-family:'Space Mono','Courier New',monospace;font-size:9px;letter-spacing:0.15em;text-transform:uppercase;color:var(--muted);background:transparent;border:none;padding:10px 0;cursor:none;transition:color 0.2s;margin-right:20px;}
+.back-btn:hover{color:var(--text);}
+.btn-row{display:flex;align-items:center;}
+
+/* Generating */
+#screen-generating{flex-direction:column;text-align:center;padding:40px;}
+.gen-title{font-size:clamp(24px,4vw,44px);font-weight:300;font-style:italic;color:var(--bright);margin-bottom:12px;font-family:'Cormorant Garamond','Georgia',serif;}
+.gen-sub{font-family:'Space Mono','Courier New',monospace;font-size:10px;letter-spacing:0.2em;color:var(--muted);text-transform:uppercase;margin-bottom:60px;}
+.orb{width:80px;height:80px;border-radius:50%;border:1px solid var(--gold);position:relative;margin:0 auto 40px;animation:orbP 2s ease-in-out infinite;}
+.orb::before{content:'';position:absolute;inset:8px;border-radius:50%;background:radial-gradient(circle,rgba(200,169,110,0.3) 0%,transparent 70%);animation:orbP 2s ease-in-out infinite reverse;}
+@keyframes orbP{0%,100%{transform:scale(1);opacity:0.6;}50%{transform:scale(1.1);opacity:1;}}
+.gen-steps{font-size:16px;font-style:italic;color:var(--muted);line-height:2.2;font-family:'Cormorant Garamond','Georgia',serif;}
+.gen-steps span{display:block;transition:color 0.5s;}
+.gen-steps span.active{color:var(--text);}
+.gen-steps span.done{color:var(--muted);text-decoration:line-through;}
+
+/* Twin */
+#screen-twin{flex-direction:column;padding:40px;overflow-y:auto;align-items:flex-start;justify-content:flex-start;}
+.twin-wrap{max-width:720px;margin:0 auto;width:100%;padding:60px 0 120px;}
+.tw-eyebrow{font-family:'Space Mono','Courier New',monospace;font-size:9px;letter-spacing:0.3em;text-transform:uppercase;color:var(--gold);margin-bottom:12px;}
+.tw-name{font-size:clamp(40px,8vw,72px);font-weight:300;color:var(--bright);line-height:1;margin-bottom:8px;font-family:'Cormorant Garamond','Georgia',serif;}
+.tw-tag{font-size:20px;font-style:italic;color:var(--muted);margin-bottom:48px;line-height:1.5;font-family:'Cormorant Garamond','Georgia',serif;}
+.tw-div{width:60px;height:1px;background:var(--gold);margin-bottom:48px;opacity:0.5;}
+.tw-sec{margin-bottom:40px;}
+.tw-sec-lbl{font-family:'Space Mono','Courier New',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:8px;}
+.tw-sec p{font-size:18px;font-weight:300;line-height:1.9;color:var(--text);font-family:'Cormorant Garamond','Georgia',serif;}
+.scene-box{background:var(--surface);border:1px solid var(--border);border-left:2px solid var(--gold);padding:28px 32px;margin-bottom:48px;}
+.scene-lbl{font-family:'Space Mono','Courier New',monospace;font-size:9px;letter-spacing:0.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;}
+.scene-txt{font-size:18px;line-height:1.9;color:var(--text);font-style:italic;font-family:'Cormorant Garamond','Georgia',serif;}
+.choice-sec{margin-top:48px;}
+.choice-q{font-size:22px;font-weight:300;color:var(--bright);margin-bottom:24px;line-height:1.5;font-family:'Cormorant Garamond','Georgia',serif;}
+.choice-opts{display:flex;flex-direction:column;gap:10px;}
+.choice-btn{background:transparent;border:1px solid var(--border);color:var(--text);padding:18px 24px;text-align:left;cursor:none;font-family:'Cormorant Garamond','Georgia',serif;font-size:18px;line-height:1.5;transition:all 0.25s;}
+.choice-btn:hover{border-color:var(--gold);color:var(--bright);padding-left:32px;}
+.conseq{margin-top:32px;padding:28px 32px;background:rgba(200,169,110,0.04);border:1px solid rgba(200,169,110,0.2);}
+.conseq-lbl{font-family:'Space Mono','Courier New',monospace;font-size:9px;letter-spacing:0.2em;color:var(--gold);text-transform:uppercase;margin-bottom:14px;}
+.conseq-txt{font-size:18px;line-height:1.9;color:var(--text);font-family:'Cormorant Garamond','Georgia',serif;}
+.tmrw{margin-top:40px;text-align:center;font-family:'Space Mono','Courier New',monospace;font-size:10px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;padding-top:40px;border-top:1px solid var(--border);}
+
+/* ═══════════════════════════════
+   MOBILE
+═══════════════════════════════ */
+@media (max-width: 768px) {
+  /* landing phases */
+  .lphase { padding: 40px 24px; }
+  .title-en { font-size: clamp(52px, 16vw, 100px); }
+  .title-zh { font-size: 13px; letter-spacing: 0.2em; }
+  .cta-q { font-size: clamp(24px, 7vw, 40px); margin-bottom: 28px; }
+  .cta-line { font-size: 13px; letter-spacing: 0.12em; }
+  .main-btn { padding: 16px 48px; font-size: 11px; }
+
+  /* app questions */
+  #screen-questions { padding: 0 20px 40px; }
+  .q-wrap { padding-top: 80px; }
+  .qtext { font-size: clamp(20px, 5.5vw, 28px); }
+  .qhint { font-size: 14px; }
+  .opt-btn { font-size: 16px; padding: 14px 16px; }
+  .free-inp { font-size: 17px; }
+  .nxt-btn { width: 100%; text-align: center; padding: 14px; }
+  .back-btn { font-size: 10px; }
+  .btn-row { margin-top: 4px; }
+
+  /* twin result */
+  .twin-wrap { padding: 40px 0 80px; }
+  #screen-twin { padding: 20px; overflow-y: auto; justify-content: flex-start; align-items: flex-start; }
+  .tw-name { font-size: clamp(32px, 10vw, 56px); }
+  .tw-tag { font-size: 16px; }
+  .tw-sec p, .scene-txt, .choice-q, .choice-btn, .conseq-txt { font-size: 16px; line-height: 1.8; }
+  .scene-box { padding: 20px; }
+  .choice-btn { padding: 14px 16px; }
+  .choice-btn:hover { padding-left: 16px; }
+
+  /* generating */
+  #screen-generating { padding: 40px 24px; }
+  .gen-title { font-size: clamp(20px, 6vw, 36px); }
+}
+
+@media (max-width: 480px) {
+  .tw-text { font-size: 22px; }
+  .skip-hint { font-size: 9px; }
+  .cta-q { font-size: 22px; }
+}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"></div>
+<div class="ambient"></div>
+
+<!-- ══ LANDING ══ -->
+<div id="landing">
+  <div class="lang-toggle">
+    <button class="lang-btn on" id="btn-zh">中文</button>
+    <button class="lang-btn" id="btn-en">EN</button>
+  </div>
+
+  <!-- phase 1: typewriter -->
+  <div class="lphase active" id="lp1">
+    <div class="typewriter-text" id="tw"></div>
+    <div class="skip-hint" id="skip-hint">点击任意处继续</div>
+  </div>
+
+  <!-- phase 2: title -->
+  <div class="lphase" id="lp2">
+    <div style="text-align:center">
+      <span class="title-en" id="title-en">Otherwise</span>
+      <div class="divline" id="divline"></div>
+      <span class="title-zh" id="title-zh"></span>
+      <div class="tagline" id="tagline" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <!-- phase 3: CTA -->
+  <div class="lphase" id="lp3">
+    <div class="cta-block">
+      <div class="cta-q" id="cta-q"></div>
+      <div class="cta-lines" id="cta-lines">
+        <span class="cta-line" id="cta-l1"></span>
+        <span class="cta-line" id="cta-l2"></span>
+      </div>
+      <button class="main-btn" id="main-btn"><span id="btn-text">开始体验</span></button>
+      <span class="btn-note" id="btn-note">你的回答只属于你自己</span>
+    </div>
+  </div>
+</div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+
+  <div class="screen hidden" id="screen-questions">
+    <div class="q-wrap">
+      <div class="qprog">
+        <div class="pdots">
+          <div class="pdot active" id="dot-0"></div>
+          <div class="pdot" id="dot-1"></div>
+          <div class="pdot" id="dot-2"></div>
+        </div>
+        <span id="lbl-prog">第 1 题，共 3 题</span>
+      </div>
+      <div class="qinner" id="qinner"></div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="screen-generating">
+    <div>
+      <div class="gen-title" id="gen-title">正在寻找你的另一个自己……</div>
+      <div class="gen-sub" id="gen-sub">只需要片刻</div>
+      <div class="orb"></div>
+      <div class="gen-steps">
+        <span id="step-0">读取你的回答</span>
+        <span id="step-1">追溯那条岔路</span>
+        <span id="step-2">构建一段人生</span>
+        <span id="step-3">书写第一天</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen hidden" id="screen-twin">
+    <div class="twin-wrap" id="twin-content"></div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// TRANSLATIONS
+// ══════════════════════════════════════════
+const T = {
+  zh:{
+    questions:[
+      {id:'fork',label:'那个时刻',text:'你人生中，有没有一个时刻——做了一个选择，但那个选择的另一边，你至今没有忘记？',hint:'不用解释前因后果。就描述那个时刻本身。',type:'free',ph:'那是什么时候，那是什么人，那是什么事——'},
+      {id:'voice',label:'那个声音',text:'那个时刻，你心里有一个声音，但你没有听它。它在说什么？',hint:'',type:'opts',opts:['去吧。这辈子不去就没机会了。','留下来。这个人值得。','别怕。就算失败了你也还是你。','算了。稳一点没什么不好。']},
+      {id:'now',label:'现在的你',text:'现在的你，怎么看那个选择？',hint:'',type:'opts',opts:['我接受了。那条路不一定更好。','我不后悔选择本身，但我想知道那边是什么样的。','说实话，我有时候觉得我选错了。','我不去想。想了也没用。']}
+    ],
+    tw_questions:['你有没有想过……','如果那年你没有留下，','如果你说了那句话，','如果你选了另一条路——','现在的你，还好吗？'],
+    skip:'点击任意处继续',
+    sub:'如果当年你选了另一条路，现在的你，还好吗',
+    tagline:'你的<em>另一个自己</em>，正在某处活着',
+    cta_q:'找到那个<em>没有成为</em>的你',
+    cta_l1:'一段从未发生的人生',
+    cta_l2:'你的另一个自己，正在某处活着',
+    btn:'开始体验',
+    note:'你的回答只属于你自己',
+    prog:(i)=>`第 ${i} 题，共 3 题`,
+    next:'继续 →',create:'创造我的另一个自己 →',
+    gen_title:'正在寻找你的另一个自己……',gen_sub:'只需要片刻',
+    steps:['读取你的回答','追溯那条岔路','构建一段人生','书写第一天'],
+    loading:'承受这个选择……',
+    eyebrow:'你的另一个自己',
+    s_who:'他/她是谁',s_div:'分叉的那一刻',s_shad:'失去了什么 — 暗自好奇什么',
+    s_today:'今天 — 在他/她的人生里',s_next:'接下来发生了什么',
+    tomorrow:(n)=>`${n} 明天还会继续。<br>到时候再来。`,
+    
+    api_note:'仅在浏览器本地使用',
+    gen_prompt:(a)=>`你是一个叙事心理治疗师，也是一个作家。你要为这个人创造他"没有活过的那段人生"。
+
+这个人告诉你：
+1. 那个他至今没有忘记的时刻：「${a.fork}」
+2. 那个时刻他压下去的声音：「${a.voice}」
+3. 他现在对那个选择的态度：「${a.now}」
+
+创作原则：
+- 那个"另一个自己"不是更好的版本，而是真实的、有代价的版本
+- 他得到了某些东西，也失去了某些东西
+- 今天的场景要具体、感官性、现在时——让读者感觉自己就在那个房间里
+- 今天他面对的选择，要和用户自己的生活产生隐隐的共鸣
+- 结尾那句话要让人沉默几秒
+
+请仅返回合法JSON（不要markdown，不要代码块）：
+{"name":"姓名（真实感的中文名）","tagline":"一句话——不是介绍，是这个人的整个人生浓缩成一句话","portrait":"3-4句，写他内心世界，要有细节，不要空洞","divergence":"2-3句，写那个分叉的具体时刻，像电影定格","shadow":"2句：他得到了什么，他失去了什么，以及他偶尔会想起的那个问题","first_scene":"5-6句，今天，他生活里的一个具体时刻，现在时，感官性，真实","first_choice":"他今天面对的一个真实的、小小的选择——不宏大，但有重量","choice_a":"选项A：1句，带着他的性格","choice_b":"选项B：1句，和A形成某种张力","choice_c":"选项C：1句，是他可能真正会做的"}\n请仅返回合法JSON（不要markdown，不要代码块）：\n{"name":"姓名","tagline":"一句诗意的话","portrait":"3-4句内心世界","divergence":"2-3句分叉时刻","shadow":"2句失去了什么，暗自好奇什么","first_scene":"4-5句今天的具体场景现在时","first_choice":"今天面对的真实问题","choice_a":"选项A 1句","choice_b":"选项B 1句","choice_c":"选项C 1句"}`,
+    con_prompt:(d,c)=>`${d.name}选择了："${c}"\n背景：${d.portrait}\n今天：${d.first_scene}\n问题：${d.first_choice}\n写出3-4句文学性后果，展示代价和收获，最后一句回响那条没走过的路。`,
+    fallback:{name:"陈默",tagline:"她把一切都留了下来，然后学会了什么值得带走。",portrait:"陈默有一种特别的平静，那是一个多年前做出艰难选择的人才会有的平静。她笑得容易，但听得更认真。她拥有的东西很少，她清楚地知道为什么。",divergence:"二十九岁那年，她放弃了晋升机会，买了一张单程票。不是逃跑——是奔向某样她还说不清楚的东西。花了三年才说清楚。",shadow:"她失去的是那种被人认识的感觉。有时她想，那个留下来的自己，也许找到了她没有找到的东西。",first_scene:"她在天亮前醒来，小公寓里有咖啡和旧木头的气味。桌上放着一封她写了两周还没写完的信。她泡了咖啡，站在窗边，看着楼下一个男人遛狗——那条狗她每天早上都见。她从没打听过他的名字。",first_choice:"一个久违的老朋友路过这座城市，想见面。她去吗？",choice_a:"她去。会很奇怪，但也许她需要看看自己曾经是谁。",choice_b:"她找个借口推掉。有些事情，停在那里比较好。",choice_c:"她同意，但选在自己的地盘——自己的街区，自己定时间。"},
+    fallback_con:"她去了。咖啡馆是中立地带。老朋友看起来老了，那种老法意味着生活发生过。他们聊了两个小时，像在黑暗房间里绕开家具一样绕开了中间那些年。在另一座城市，一个做了不同选择的人，大概正在感受着与此相邻的某种东西。"
+  },
+  en:{
+    questions:[
+      {id:'fork',label:'That Moment',text:"Is there a moment in your life — a choice you made — where the other side of it you have never quite forgotten?",hint:"Don\'t explain the context. Just describe the moment itself.",type:'free',ph:'When it was, who was there, what was happening —'},
+      {id:'voice',label:'The Voice You Ignored',text:"In that moment, there was a voice inside you. You didn\'t listen to it. What was it saying?",hint:'',type:'opts',opts:['Go. If you don\'t go now, you never will.','Stay. This person is worth it.','Don\'t be afraid. Even if it fails, you\'ll still be you.','Play it safe. There\'s nothing wrong with steady.']},
+      {id:'now',label:'How You See It Now',text:'Looking back at that choice — where are you with it?',hint:'',type:'opts',opts:["I\'ve made peace with it. That road wasn\'t necessarily better.",'I don\'t regret the choice itself, but I want to know what was on the other side.','Honestly? I sometimes think I got it wrong.','I don\'t let myself think about it. What\'s the point.']}
+    ],
+    tw_questions:['Have you ever wondered...','What if you hadn\'t stayed?','What if you\'d said it?','What if you\'d taken the other road —','Would you be okay?'],
+    skip:'Click anywhere to continue',
+    sub:"If you'd taken the other road — would you be okay?",
+    tagline:'Your <em>other self</em> is living somewhere',
+    cta_q:'Find the you that <em>never became</em>',
+    cta_l1:'One life that never happened',
+    cta_l2:'Your other self is living somewhere',
+    btn:'Begin',note:'Your answers belong only to you',
+    prog:(i)=>`Question ${i} of 3`,
+    next:'Continue →',create:'Create my other self →',
+    gen_title:'Finding your other self...',gen_sub:'This will only take a moment',
+    steps:['Reading your answers','Tracing the other path','Building a life','Writing the first day'],
+    loading:'Living with the choice...',
+    eyebrow:'Your Otherwise Self',
+    s_who:'Who They Are',s_div:'The Moment of Divergence',s_shad:'What They Lost — What They Wonder',
+    s_today:'Today — In Their Life',s_next:'What Happens Next',
+    tomorrow:(n)=>`${n} continues tomorrow.<br>Come back then.`,
+    
+    api_note:'stays in your browser only',
+    gen_prompt:(a)=>`You are a narrative therapist and a literary writer. Create this person's "unlived life" — the one they didn't choose.
+
+What they told you:
+1. The moment they haven't forgotten: "${a.fork}"
+2. The voice they ignored in that moment: "${a.voice}"
+3. How they look at that choice now: "${a.now}"
+
+Writing principles:
+- The other self is not a better version. They are a real one, with real costs.
+- They gained something. They also lost something.
+- Today's scene must be specific, sensory, present tense — put the reader in the room.
+- The choice they face today should quietly rhyme with something in the user's own life.
+- The last line should make someone go quiet for a moment.
+
+Respond ONLY with valid JSON (no markdown, no code blocks):
+{"name":"Full name (feels like a real person)","tagline":"One sentence — not a description, but this entire life compressed into a line","portrait":"3-4 sentences of inner life. Specific. Not abstract.","divergence":"2-3 sentences of the exact moment of divergence, like a film freeze-frame","shadow":"2 sentences: what they gained, what they lost, and the question they sometimes ask in the dark","first_scene":"5-6 sentences. Today. One specific moment in their life. Present tense. Sensory. Real.","first_choice":"A small, real choice they face today — not grand, but weighted","choice_a":"Option A: 1 sentence, in their voice","choice_b":"Option B: 1 sentence, in tension with A","choice_c":"Option C: 1 sentence, what they might actually do"}\nRespond ONLY with valid JSON (no markdown):\n{"name":"full name","tagline":"one poetic sentence","portrait":"3-4 sentences inner life","divergence":"2-3 sentences the diverging moment","shadow":"2 sentences what they lost and wonder","first_scene":"4-5 sentence present-tense scene today","first_choice":"a real human question they face today","choice_a":"option A 1 sentence","choice_b":"option B 1 sentence","choice_c":"option C 1 sentence"}`,
+    con_prompt:(d,c)=>`${d.name} chose: "${c}"\nWho: ${d.portrait}\nToday: ${d.first_scene}\nQuestion: ${d.first_choice}\nWrite 3-4 literary sentences of consequence. Show cost and gain. End echoing back to the life not lived.`,
+    fallback:{name:"Mara Chen",tagline:"She left everything behind and learned what was worth keeping.",portrait:"Mara has the particular stillness of someone who made a hard choice years ago. She laughs easily but listens harder. She owns very little and knows exactly why.",divergence:"At twenty-nine she turned down the promotion and bought a one-way ticket. Not running away — running toward something she couldn't yet name. It took three years to name it.",shadow:"What she lost was the feeling of being known. Sometimes she wonders if staying would have given her something she still hasn't found.",first_scene:"She wakes before light in a small apartment that smells of coffee and old wood. On her desk is a letter she's been writing for two weeks. She makes coffee, stands at the window, watches a man below walk a dog she's seen every morning for a year. She has never learned his name.",first_choice:"An old friend from before is passing through the city and wants to meet. Does she go?",choice_a:"She meets them. Strange and painful, but maybe she needs to see who she was.",choice_b:"She makes an excuse. Some things are better left as they were.",choice_c:"She agrees but on her terms — her neighborhood, her time."},
+    fallback_con:"She goes. The coffee shop is neutral ground. Her friend looks older in the way that means life happened. They talk for two hours and avoid the years between like furniture in a dark room. In another city, someone who made different choices is probably feeling something adjacent to this."
+  }
+};
+
+// ══════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════
+let LANG='zh', currentQ=0, twinData=null;
+const answers={};
+
+// ══════════════════════════════════════════
+// CURSOR (desktop only)
+// ══════════════════════════════════════════
+const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+const curEl=document.getElementById('cur');
+if(!isTouchDevice){
+  document.addEventListener('mousemove',e=>{curEl.style.left=e.clientX+'px';curEl.style.top=e.clientY+'px';});
+  document.addEventListener('mouseleave',()=>curEl.style.opacity='0');
+  document.addEventListener('mouseenter',()=>curEl.style.opacity='1');
+} else {
+  curEl.style.display='none';
+}
+function addBig(el){
+  if(isTouchDevice) return;
+  el.addEventListener('mouseenter',()=>curEl.classList.add('big'));
+  el.addEventListener('mouseleave',()=>curEl.classList.remove('big'));
+}
+
+// ══════════════════════════════════════════
+// LANG
+// ══════════════════════════════════════════
+function setLang(l){
+  LANG=l;
+  document.getElementById('btn-zh').classList.toggle('on',l==='zh');
+  document.getElementById('btn-en').classList.toggle('on',l==='en');
+  const t=T[l];
+  document.getElementById('title-zh').textContent=t.sub;
+  document.getElementById('tagline').innerHTML=t.tagline;
+  document.getElementById('cta-q').innerHTML=t.cta_q;
+  document.getElementById('cta-l1').textContent=t.cta_l1;
+  document.getElementById('cta-l2').textContent=t.cta_l2;
+  document.getElementById('btn-text').textContent=t.btn;
+  document.getElementById('btn-note').textContent=t.note;
+  document.getElementById('skip-hint').textContent=t.skip;
+
+  document.getElementById('gen-title').textContent=t.gen_title;
+  document.getElementById('gen-sub').textContent=t.gen_sub;
+  t.steps.forEach((s,i)=>document.getElementById('step-'+i).textContent=s);
+  if(currentLPhase===1) startTypewriter();
+  if(!document.getElementById('screen-questions').classList.contains('hidden')) renderQ(currentQ);
+}
+document.getElementById('btn-zh').addEventListener('click',()=>setLang('zh'));
+document.getElementById('btn-en').addEventListener('click',()=>setLang('en'));
+addBig(document.getElementById('btn-zh'));
+addBig(document.getElementById('btn-en'));
+
+// ══════════════════════════════════════════
+// LANDING PHASES
+// ══════════════════════════════════════════
+let currentLPhase=1, twTimer=null;
+
+function showLPhase(n){
+  document.querySelectorAll('.lphase').forEach(p=>p.classList.remove('active'));
+  document.getElementById('lp'+n).classList.add('active');
+  currentLPhase=n;
+  if(n===2) animLP2();
+  if(n===3) animLP3();
+}
+
+// typewriter
+function startTypewriter(){
+  if(twTimer){clearTimeout(twTimer);twTimer=null;}
+  let qi=0,ci=0;
+  const el=document.getElementById('tw');
+  el.innerHTML='<span class="cblink"></span>';
+  el.style.opacity='1';el.style.transition='';
+
+  function tick(){
+    const qs=T[LANG].tw_questions;
+    if(qi>=qs.length){twTimer=setTimeout(()=>showLPhase(2),1000);return;}
+    const q=qs[qi];
+    if(ci<=q.length){
+      el.innerHTML=q.slice(0,ci)+'<span class="cblink"></span>';
+      ci++;
+      const done=ci>q.length;
+      twTimer=setTimeout(tick,done?800:(ci===1?60:45+Math.random()*25));
+    } else {
+      twTimer=setTimeout(()=>{
+        el.style.opacity='0';el.style.transition='opacity 0.35s';
+        twTimer=setTimeout(()=>{el.style.opacity='1';el.style.transition='';qi++;ci=0;tick();},380);
+      },qi<qs.length-1?900:1400);
+    }
+  }
+  tick();
+}
+
+document.getElementById('lp1').addEventListener('click',()=>{
+  if(twTimer)clearTimeout(twTimer);
+  showLPhase(2);
+});
+
+function animLP2(){
+  setTimeout(()=>document.getElementById('title-en').classList.add('show'),100);
+  setTimeout(()=>document.getElementById('divline').classList.add('show'),300);
+  setTimeout(()=>document.getElementById('title-zh').classList.add('show'),600);
+  setTimeout(()=>document.getElementById('tagline').classList.add('show'),1000);
+  setTimeout(()=>showLPhase(3),3000);
+}
+
+function animLP3(){
+  setTimeout(()=>document.getElementById('cta-q').classList.add('show'),100);
+  setTimeout(()=>document.getElementById('cta-lines').classList.add('show'),400);
+  setTimeout(()=>{document.getElementById('main-btn').classList.add('show');addBig(document.getElementById('main-btn'));},700);
+  setTimeout(()=>document.getElementById('btn-note').classList.add('show'),1000);
+}
+
+document.getElementById('main-btn').addEventListener('click',()=>{
+  const landing=document.getElementById('landing');
+  landing.classList.add('out');
+  setTimeout(()=>{
+    landing.style.display='none';
+    document.body.classList.remove('locked');
+    document.getElementById('app').classList.add('on');
+    goTo('questions');
+  },800);
+});
+
+// ══════════════════════════════════════════
+// APP
+// ══════════════════════════════════════════
+function goTo(screen){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.add('hidden'));
+  document.getElementById('screen-'+screen).classList.remove('hidden');
+  if(screen==='questions') renderQ(0);
+}
+
+function renderQ(idx){
+  const t=T[LANG]; const q=t.questions[idx];
+  [0,1,2].forEach(i=>{
+    const d=document.getElementById('dot-'+i);
+    d.className='pdot'+(i<idx?' done':i===idx?' active':'');
+  });
+  document.getElementById('lbl-prog').textContent=t.prog(idx+1);
+  const saved=answers[T.en.questions[idx].id]||'';
+  const inner=document.getElementById('qinner');
+  const optHtml=q.type==='free'
+    ?`<textarea class="free-inp" id="q-inp" placeholder="${q.ph}" oninput="checkFree()">${saved}</textarea>`
+    :`<div class="opts">${q.opts.map(o=>`<button class="opt-btn${o===saved?' sel':''}" onclick="pickOpt(this,'${o.replace(/'/g,"\\'")}',${idx})">${o}</button>`).join('')}</div>`;
+  inner.classList.add('out');
+  setTimeout(()=>{
+    const backBtnTxt = LANG==='zh' ? '← 上一题' : '← Back'; const backBtn = idx > 0 ? `<button class="back-btn" onclick="prevQ()">${backBtnTxt}</button>` : '';
+    inner.innerHTML=`<div class="qlabel">${q.label}</div><div class="qtext">${q.text}</div><div class="qhint">${q.hint}</div>${optHtml}<div class="btn-row">${backBtn}<button class="nxt-btn${saved?' ready':''}" id="nxt-btn" onclick="nextQ()">${idx<2?t.next:t.create}</button></div>`;
+    inner.classList.remove('out');
+    document.querySelectorAll('.opt-btn,.nxt-btn,.back-btn').forEach(b=>addBig(b));
+  },240);
+}
+
+function checkFree(){
+  const v=document.getElementById('q-inp')?.value?.trim()||'';
+  document.getElementById('nxt-btn')?.classList.toggle('ready',v.length>4);
+}
+
+function pickOpt(el,val,idx){
+  document.querySelectorAll('.opt-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  answers[T.en.questions[idx].id]=val;
+  document.getElementById('nxt-btn').classList.add('ready');
+}
+
+function nextQ(){
+  if(!document.getElementById('nxt-btn').classList.contains('ready'))return;
+  const id=T.en.questions[currentQ].id;
+  if(T[LANG].questions[currentQ].type==='free') answers[id]=document.getElementById('q-inp').value.trim();
+  if(currentQ<2){currentQ++;renderQ(currentQ);}
+  else generate();
+}
+
+function prevQ(){
+  if(currentQ>0){currentQ--;renderQ(currentQ);}
+}
+
+async function generate(){
+  goTo('generating');
+  const t=T[LANG];
+  let si=0;
+  document.getElementById('step-0').classList.add('active');
+  const iv=setInterval(()=>{
+    document.getElementById('step-'+si).classList.replace('active','done');
+    si++;
+    if(si<4)document.getElementById('step-'+si).classList.add('active');
+    else clearInterval(iv);
+  },1100);
+
+  let result;
+  let apiError = null;
+
+  try{
+    const res=await fetch('/api/generate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:t.gen_prompt(answers), max_tokens:1200})
+    });
+    if(!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data=await res.json();
+    if(data.error) throw new Error(data.error);
+    const raw=data.text||'{}';
+    result=JSON.parse(raw.replace(/```json|```/g,'').trim());
+  }catch(e){
+    apiError = e.message;
+    result=t.fallback;
+  }
+
+  if(!result || !result.name) result = t.fallback;
+
+  clearInterval(iv);
+  [0,1,2,3].forEach(i=>{const el=document.getElementById('step-'+i);el.classList.remove('active','done');});
+
+  if(apiError){
+    // Show error banner before twin
+    const banner = document.createElement('div');
+    banner.style.cssText='position:fixed;top:0;left:0;right:0;background:#3a1a1a;border-bottom:1px solid #c84c4c;color:#f08080;font-family:Space Mono,monospace;font-size:11px;letter-spacing:0.1em;padding:10px 24px;z-index:999;';
+    banner.innerHTML = '⚠ API错误：' + apiError + ' <span style="opacity:0.5;margin-left:16px;">（当前显示示例内容）</span>';
+    document.body.appendChild(banner);
+    setTimeout(()=>banner.remove(), 8000);
+  }
+
+  renderTwin(result);
+}
+
+function renderTwin(d){
+  twinData=d; const t=T[LANG];
+  const c=document.getElementById('twin-content');
+  c.innerHTML=`
+    <div class="tw-eyebrow">${t.eyebrow}</div>
+    <div class="tw-name">${d.name}</div>
+    <div class="tw-tag">${d.tagline}</div>
+    <div class="tw-div"></div>
+    <div class="tw-sec"><div class="tw-sec-lbl">${t.s_who}</div><p>${d.portrait}</p></div>
+    <div class="tw-sec"><div class="tw-sec-lbl">${t.s_div}</div><p>${d.divergence}</p></div>
+    <div class="tw-sec"><div class="tw-sec-lbl">${t.s_shad}</div><p>${d.shadow}</p></div>
+    <div class="scene-box"><div class="scene-lbl">${t.s_today}</div><div class="scene-txt">${d.first_scene}</div></div>
+    <div class="choice-sec" id="choices">
+      <div class="choice-q">${d.first_choice}</div>
+      <div class="choice-opts">
+        <button class="choice-btn" onclick="choose(this,'${esc(d.choice_a)}')">${d.choice_a}</button>
+        <button class="choice-btn" onclick="choose(this,'${esc(d.choice_b)}')">${d.choice_b}</button>
+        <button class="choice-btn" onclick="choose(this,'${esc(d.choice_c)}')">${d.choice_c}</button>
+      </div>
+    </div>`;
+  goTo('twin');
+  document.querySelectorAll('.choice-btn').forEach(b=>addBig(b));
+}
+
+function esc(s){return String(s).replace(/\\/g,'\\\\').replace(/'/g,"\\'");}
+
+async function choose(btn,choice){
+  const t=T[LANG];
+  document.querySelectorAll('.choice-btn').forEach(b=>b.disabled=true);
+  btn.style.borderColor='var(--gold)';btn.style.color='var(--bright)';
+  const cs=document.getElementById('choices');
+  const ld=document.createElement('div');
+  ld.style.cssText='font-family:Space Mono,monospace;font-size:10px;letter-spacing:0.15em;color:var(--muted);text-transform:uppercase;margin-top:28px;';
+  ld.textContent=t.loading; cs.appendChild(ld);
+  let consequence;
+  try{
+    const res=await fetch('/api/generate',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({prompt:t.con_prompt(twinData,choice), max_tokens:600})
+    });
+    const data=await res.json();
+    consequence=data.text||'';
+    if(!consequence) throw new Error('empty');
+  }catch(e){consequence=t.fallback_con;}
+  ld.remove();
+  const ce=document.createElement('div');ce.className='conseq';
+  ce.innerHTML=`<div class="conseq-lbl">${t.s_next}</div><div class="conseq-txt">${consequence}</div>`;
+  cs.appendChild(ce);
+  const nt=document.createElement('div');nt.className='tmrw';
+  nt.innerHTML=t.tomorrow(twinData.name);cs.appendChild(nt);
+}
+
+// ══════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', () => {
+  document.body.classList.add('locked');
+  setLang('zh');
+  startTypewriter();
+});
+</script>
+</body>
+</html>
